@@ -6,6 +6,14 @@
 <div class="card"><h2>Try a complaint</h2>
 <button class="ghost" onclick="sample(0)">Fake officer</button><button class="ghost" onclick="sample(1)">Bank fraud</button><button class="ghost" onclick="sample(2)">WhatsApp blackmail</button>
 <textarea id="t"></textarea><br><button onclick="run()">Analyze complaint</button><pre id="o">Result yahan aayega.</pre></div>
+<div class="card"><h2>Officer end-to-end test (5 minute)</h2><ol>
+<li><b>Case 1:</b> Fake officer sample chalao. Category, hash, redaction check karo.</li>
+<li><b>Case 2:</b> Bank fraud sample. Amount aur missing evidence dekho.</li>
+<li><b>Case 3:</b> WhatsApp blackmail sample. Safety steps parho.</li>
+<li><b>Case 4:</b> Apni banayi hui synthetic loan-fraud shikayat likho. Advance fee category aani chahiye.</li>
+<li><b>Case 5:</b> Koi aisi shikayat likho jo in categories mein nahi. System ko UNKNOWN kehna chahiye, guess nahi.</li></ol>
+<p><b>Pass matlab:</b> sahi category, sahi amount, PII redacted, missing evidence saaf, export officer approval ke baghair blocked.</p>
+<p><b>Feedback jo chahiye:</b> kya ye packet officer ka waqt bachayega? Kya missing hai? Kaunsi category galat lagi?</p></div>
 <div class="card"><h2>How it works</h2><p>Triage Brain → Evidence Vault (SHA-256, custody, redaction) → RabtaBrain cross-case linking → Tip Intake → Officer Copilot. Export blocked until human officer approval. Defensive only: no surveillance, hacking, private-data lookup, guilt score or auto-FIR.</p></div>
 </main><script>
 const samples=["Ek shakhs ne khud ko NCCIA officer bataya, kaha account band ho jayega, OTP bhejo aur 50000 rupees bhejo.","Meri tankhwah aayi thi, subah dekha to khaata khaali tha, kisi ne online nikaal liye 61000 rupees.","Meri profile photo aur chats chura liye gaye hain, ab woh leak karne ki dhamki de raha hai."];
