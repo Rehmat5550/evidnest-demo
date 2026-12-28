@@ -26,9 +26,9 @@ if(/prepaid|merchant task|youtube videos like|task.*freeze|credit score low|usdt
 else if(/loan|qarz|initial fee|processing fee|tax send|filer|kisht|advance fee/.test(s)&&/send|bhej|mangwa|fee|pkr|rupees/.test(s)){cat='advance_fee_loan_fraud';conf='high';flags=['fake government loan approval','advance fee demand','repeated extra payments','blocked after payment']}
 else if(/officer|police|agency|otp|account band/.test(s)){cat='fake_officer';conf='high';flags=['impersonation','OTP/money demand','threat']}
 else if(/bank|khaata|account se|paisa nikal|wallet|card|tankhwah/.test(s)){cat='bank_fraud';conf='high';flags=['money loss from account']}
-else if(/blackmail|tasveer|leak|dhamki|photo.*threat/.test(s)){cat='whatsapp_blackmail';conf='high';flags=['private media threat','blackmail']}
-let amounts=[...raw.matchAll(/(?<!\d)(?:\d{1,3}(?:,\d{2,3})+|\d{4,7})(?!\d)/g)].map(x=>x[0].replace(/,/g,'')).filter(a=>!a.startsWith('03'));
-const lossMatch=raw.match(/(\d{1,3}(?:,\d{2,3})+|\d{4,7})\s*(?:PKR)?\s*(?:ka\s*)?nuksan/i);
+else if(/blackmail|tasveer|leak|dhamki|photo.*threat|video call|ai video|deepfake|recording.*bhej|rishtedaron ko bhej/.test(s)){cat='whatsapp_blackmail';conf='high';flags=['private media/video threat','blackmail','money demand to stop sharing']}
+let cleanRaw=raw.replace(/(?:\+92|0)3\d{2}[\s-]?\d{7}/g,' ');let amounts=[...cleanRaw.matchAll(/(?<!\d)(?:\d{1,3}(?:,\d{2,3})+|\d{4,7})(?!\d)/g)].map(x=>x[0].replace(/,/g,'')).filter(a=>!a.startsWith('03'));
+const lossMatch=cleanRaw.match(/(\d{1,3}(?:,\d{2,3})+|\d{4,7})\s*(?:PKR)?\s*(?:ka\s*)?nuksan/i);
 const amt=lossMatch?lossMatch[1].replace(/,/g,''):(amounts.length?amounts[amounts.length-1]:null);
 const out={category_suggestion:cat,confidence:conf,amounts_detected:amounts,total_loss_claimed:amt,evidence_sha256:await sha(raw),complaint_redacted:redact(raw),red_flags:flags,missing_evidence:['screenshots','chat export','transaction receipt if paid','caller/sender number'],urgent_safety:['OTP kabhi na dein','paisa na bhejen','official helpline 1799 par verify karein'],rabtabrain:'same account/number/script search across cases — officer confirms any link',export:'BLOCKED until human officer approval',note:'Browser demo classifier; full EvidNest Triage Brain measured 200/200 on synthetic blind cases.'};
 document.getElementById('o').textContent=JSON.stringify(out,null,2)}
