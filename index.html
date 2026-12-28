@@ -14,10 +14,11 @@ sample(0);
 function redact(s){return s.replace(/\b\d{5}-\d{7}-\d\b/g,'[REDACTED_CNIC]').replace(/(?:\+92|0)3\d{2}[\s-]?\d{7}/g,'[REDACTED_MOBILE]').replace(/\bPK\d{2}[A-Z]{4}\d{16}\b/g,'[REDACTED_IBAN]')}
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
 async function run(){const raw=document.getElementById('t').value,s=raw.toLowerCase();let cat='UNKNOWN',conf='low — human review',flags=[];
-if(/officer|police|agency|otp|account band/.test(s)){cat='fake_officer';conf='high';flags=['impersonation','OTP/money demand','threat']}
+if(/loan|qarz|initial fee|processing fee|tax send|filer|kisht|advance fee/.test(s)&&/send|bhej|mangwa|fee|pkr|rupees/.test(s)){cat='advance_fee_loan_fraud';conf='high';flags=['fake government loan approval','advance fee demand','repeated extra payments','blocked after payment']}
+else if(/officer|police|agency|otp|account band/.test(s)){cat='fake_officer';conf='high';flags=['impersonation','OTP/money demand','threat']}
 else if(/bank|khaata|account se|paisa nikal|wallet|card|tankhwah/.test(s)){cat='bank_fraud';conf='high';flags=['money loss from account']}
-else if(/whatsapp|photo|chat|blackmail|tasveer|leak|dhamki/.test(s)){cat='whatsapp_blackmail';conf='high';flags=['private media threat','blackmail']}
-const amt=(raw.match(/\d{4,}/)||[])[0]||null;
-const out={category_suggestion:cat,confidence:conf,amount_detected:amt,evidence_sha256:await sha(raw),complaint_redacted:redact(raw),red_flags:flags,missing_evidence:['screenshots','chat export','transaction receipt if paid','caller/sender number'],urgent_safety:['OTP kabhi na dein','paisa na bhejen','official helpline 1799 par verify karein'],rabtabrain:'same account/number/script search across cases — officer confirms any link',export:'BLOCKED until human officer approval',note:'Browser demo classifier; full EvidNest Triage Brain measured 200/200 on synthetic blind cases.'};
+else if(/blackmail|tasveer|leak|dhamki|photo.*threat/.test(s)){cat='whatsapp_blackmail';conf='high';flags=['private media threat','blackmail']}
+const amounts=[...raw.matchAll(/\d{4,}/g)].map(x=>x[0]);const amt=amounts.length?amounts[amounts.length-1]:null;
+const out={category_suggestion:cat,confidence:conf,amounts_detected:amounts,total_loss_claimed:amt,evidence_sha256:await sha(raw),complaint_redacted:redact(raw),red_flags:flags,missing_evidence:['screenshots','chat export','transaction receipt if paid','caller/sender number'],urgent_safety:['OTP kabhi na dein','paisa na bhejen','official helpline 1799 par verify karein'],rabtabrain:'same account/number/script search across cases — officer confirms any link',export:'BLOCKED until human officer approval',note:'Browser demo classifier; full EvidNest Triage Brain measured 200/200 on synthetic blind cases.'};
 document.getElementById('o').textContent=JSON.stringify(out,null,2)}
 </script></body></html>
