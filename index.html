@@ -1,11 +1,11 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EvidNest — AI Complaint Triage Demo</title><style>
-*{box-sizing:border-box}body{font-family:Inter,system-ui,sans-serif;margin:0;background:#0b1220;color:#e8eefc}header{padding:28px 20px;background:linear-gradient(135deg,#102a4c,#0b1220)}main{max-width:980px;margin:auto;padding:20px}.card{background:#121c30;border:1px solid #26365a;border-radius:16px;padding:20px;margin:16px 0}textarea{width:100%;height:140px;border-radius:12px;padding:14px;font-size:16px}button{background:#2f7cff;color:white;border:0;padding:12px 20px;border-radius:10px;font-weight:700;cursor:pointer;margin:6px 6px 0 0}.ghost{background:#22345c}pre{background:#08101f;padding:16px;white-space:pre-wrap;border-radius:12px;overflow:auto}.warn{color:#ffd166}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.metric{background:#0e1830;border-radius:12px;padding:14px}.metric b{font-size:26px;display:block}</style></head><body>
+*{box-sizing:border-box}body{font-family:Inter,system-ui,sans-serif;margin:0;background:#0b1220;color:#e8eefc}header{padding:28px 20px;background:linear-gradient(135deg,#102a4c,#0b1220)}main{max-width:980px;margin:auto;padding:20px}.card{background:#121c30;border:1px solid #26365a;border-radius:16px;padding:20px;margin:16px 0}textarea{width:100%;height:140px;border-radius:12px;padding:14px;font-size:16px}button{background:#2f7cff;color:white;border:0;padding:12px 20px;border-radius:10px;font-weight:700;cursor:pointer;margin:6px 6px 0 0}.ghost{background:#22345c}pre{background:#08101f;padding:16px;white-space:pre-wrap;border-radius:12px;overflow:auto}.warn{color:#ffd166}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.metric{background:#0e1830;border-radius:12px;padding:14px}.metric b{font-size:26px;display:block}.packet{background:#0e1830;border:1px solid #2f7cff;border-radius:14px;padding:18px;margin-top:14px}.big{font-size:30px;font-weight:800;color:#7db4ff}.loss{font-size:30px;font-weight:800;color:#ffd166}table{width:100%;border-collapse:collapse;margin:10px 0}td{border-top:1px solid #26365a;padding:9px;vertical-align:top}td:first-child{width:34%;color:#9fb6dd;font-weight:700}.blocked{background:#4a1f1f;color:#ffb4b4;padding:12px;border-radius:10px;font-weight:800}details{margin-top:12px}summary{cursor:pointer;color:#9fb6dd}</style></head><body>
 <header><h1>EvidNest</h1><p><b>AI prepares, officer decides.</b> Roman Urdu cybercrime complaint triage & evidence-integrity copilot.</p><p class="warn">Synthetic demo only. Do not enter real victim data, CNIC, OTP or passwords.</p></header>
 <main>
 <div class="card"><h2>Measured results (synthetic)</h2><div class="grid"><div class="metric"><b>200/200</b>Strong reasoning blind test</div><div class="metric"><b>75.5%</b>Gemini Flash Lite</div><div class="metric"><b>45.5%</b>Keyword detector</div><div class="metric"><b>0</b>PII leaks in packet tests</div></div></div>
 <div class="card"><h2>Try a complaint</h2>
 <button class="ghost" onclick="sample(0)">Fake officer</button><button class="ghost" onclick="sample(1)">Bank fraud</button><button class="ghost" onclick="sample(2)">WhatsApp blackmail</button>
-<textarea id="t"></textarea><br><button onclick="run()">Analyze complaint</button><pre id="o">Result yahan aayega.</pre></div>
+<textarea id="t"></textarea><br><button onclick="run()">Analyze complaint</button><div id="o"><p>Result yahan officer packet ki shakal mein aayega.</p></div></div>
 <div class="card"><h2>Officer end-to-end test (5 minute)</h2><ol>
 <li><b>Case 1:</b> Fake officer sample chalao. Category, hash, redaction check karo.</li>
 <li><b>Case 2:</b> Bank fraud sample. Amount aur missing evidence dekho.</li>
@@ -47,5 +47,25 @@ let amounts=[...cleanRaw.matchAll(/(?<![\d\-A-Za-z#])(?:\d{1,3}(?:,\d{2,3})+|\d{
 const lossMatch=cleanRaw.match(/(\d{1,3}(?:,\d{2,3})+|\d{4,7})\s*(?:PKR)?\s*(?:ka\s*)?nuksan/i)||cleanRaw.match(/nuksan\s*(\d{1,3}(?:,\d{2,3})+|\d{4,7})/i);
 let paid=[...cleanRaw.matchAll(/(?<![\d\-A-Za-z#])(?:\d{1,3}(?:,\d{2,3})+|\d{4,7})(?![\d\-])/g)].filter(m=>!/ransom|demand|manga|mang rhy|na bhejay/.test(cleanRaw.slice(Math.max(0,m.index-25),m.index+25).toLowerCase())).map(m=>m[0].replace(/,/g,''));const amt=lossMatch?lossMatch[1].replace(/,/g,''):(paid.length?paid[paid.length-1]:(amounts.length?amounts[amounts.length-1]:null));
 const out={category_suggestion:cat,secondary_categories:secondary,confidence:conf,amounts_detected:amounts,total_loss_claimed:amt,evidence_sha256:await sha(raw),complaint_redacted:redact(raw),red_flags:FLAGS[cat]||[],missing_evidence:['screenshots','chat export','transaction receipt if paid','caller/sender number'],urgent_safety:['paisa na bhejen','OTP kabhi na dein','screenshots save karein','official helpline 1799 par report karein'],rabtabrain:'same account/number/script search across cases — officer confirms any link',export:'BLOCKED until human officer approval',needs_human_review:true,note:'Browser demo classifier (rules); full EvidNest Triage Brain is the measured LLM system. Synthetic cases only.'};
-document.getElementById('o').textContent=JSON.stringify(out,null,2)}
+function esc(x){return String(x??'—').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function list(a){return a&&a.length?'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'—'}
+function render(out){const pkr=v=>v==null?'—':'Rs '+Number(v).toLocaleString('en-PK');
+document.getElementById('o').innerHTML=`<div class="packet"><h2>Officer Packet — افسر رپورٹ</h2>
+<div class="grid"><div class="metric"><span>Fraud ki qisam / قسم</span><div class="big">${esc(out.category_suggestion.replace(/_/g,' '))}</div></div>
+<div class="metric"><span>Total nuksan / کل نقصان</span><div class="loss">${pkr(out.total_loss_claimed)}</div></div>
+<div class="metric"><span>Confidence</span><div class="big">${esc(out.confidence)}</div></div></div>
+<table>
+<tr><td>Doosri categories</td><td>${esc(out.secondary_categories.join(', ')||'—')}</td></tr>
+<tr><td>Sari raqmein mili</td><td>${esc(out.amounts_detected.map(a=>pkr(a)).join(' ، ')||'—')}</td></tr>
+<tr><td>Khatray ki nishaniyan / Red flags</td><td>${list(out.red_flags)}</td></tr>
+<tr><td>Aur saboot chahiye / Missing evidence</td><td>${list(out.missing_evidence)}</td></tr>
+<tr><td>Fori hifazat / Urgent safety</td><td>${list(out.urgent_safety)}</td></tr>
+<tr><td>Shikayat, number chhupa kar</td><td>${esc(out.complaint_redacted)}</td></tr>
+<tr><td>Saboot hash SHA-256</td><td style="word-break:break-all">${esc(out.evidence_sha256)}</td></tr>
+<tr><td>RabtaBrain</td><td>${esc(out.rabtabrain)}</td></tr>
+</table>
+<p class="blocked">Export BLOCKED — officer ki ijazat ke baghair ye packet bahar nahi ja sakta. Har report par human review lazmi hai.</p>
+<p>${esc(out.note)}</p>
+<details><summary>Technical JSON dekhein (developer ke liye)</summary><pre>${esc(JSON.stringify(out,null,2))}</pre></details></div>`}
+render(out)}
 </script></body></html>
